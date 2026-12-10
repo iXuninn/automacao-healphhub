@@ -16,10 +16,13 @@ name: Testes E2E
 #   - secret HEALPHHUB_TOKEN: token só de leitura do repositório do HealphHub
 
 on:
+  # Mudança só em documentação não roda a regressão
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
   pull_request:
     branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
   schedule:
     - cron: "0 9 * * *" # 06:00 em Brasília: suíte completa
   workflow_dispatch:

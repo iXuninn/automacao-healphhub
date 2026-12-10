@@ -31,19 +31,18 @@ Como no ambiente local, a esteira não tem e-mail, pagamento, S3 nem CAPTCHA. Os
 3. O `.gitignore` já deixa de fora `cypress.env.json` (sua senha), `node_modules`, vídeos, prints e relatórios. Confira antes do primeiro envio: o `cypress.env.json` **não** pode aparecer na lista de arquivos.
 
 ### 2. Dar acesso ao código do HealphHub
-O repositório do seu amigo (`WillianFalcao/healphhub-new`) é privado, então a esteira precisa de um acesso só de leitura. Há dois jeitos.
+O repositório `WillianFalcao/healphhub-new` é privado, então a esteira precisa de um acesso de leitura.
 
-**Jeito recomendado: chave de implantação (deploy key).** Ela dá acesso só a esse repositório e só para leitura.
+**Hoje (desde 10/12/2026): token clássico do iXuninn.** Criado em *github.com/settings/tokens/new*, com o escopo `repo` e validade de 90 dias, e cadastrado como secret `HEALPHHUB_TOKEN`.
+- Ele dá acesso a todos os repositórios privados da conta, por isso fica só no secret e nunca em arquivo ou conversa.
+- **Quando vencer**, a esteira para no passo "Baixar o HealphHub" com *could not read* ou *Bad credentials*. Crie outro igual e substitua o secret.
+- O token "fine-grained" não serve: ele só alcança repositórios da própria conta ou de organizações, não os de outra pessoa.
+
+**Melhor opção, quando o dono puder: chave de implantação (deploy key).** Só lê esse repositório e não vence. Só o dono do repositório pode cadastrar (colaborador não vê *Settings → Deploy keys*).
 1. Gere um par de chaves (`ssh-keygen -t ed25519 -N "" -f chave`).
-2. Cadastre o conteúdo de `chave` (a parte **privada**) como secret `HEALPHHUB_DEPLOY_KEY` no repositório da automação.
-3. O dono do HealphHub abre o repositório dele → *Settings → Deploy keys → Add deploy key*, cola o conteúdo de `chave.pub` (a parte **pública**) e deixa **desmarcado** "Allow write access".
-4. Apague o arquivo `chave` do computador.
-
-**Alternativa: token de leitura**, criado pelo dono do repositório:
-1. **Seu amigo**, que é o dono, acessa GitHub → *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*.
-2. Em *Repository access*, ele escolhe **apenas** o repositório do HealphHub.
-3. Em *Permissions → Repository permissions → Contents*, ele marca **Read-only**. Nada além disso.
-4. Ele define uma validade (ex.: 1 ano) e te passa o token por um canal privado.
+2. Cadastre o conteúdo de `chave` (parte **privada**) como secret `HEALPHHUB_DEPLOY_KEY` no repositório da automação e apague o arquivo.
+3. O dono abre o repositório dele → *Settings → Deploy keys → Add deploy key*, cola o `chave.pub` (parte **pública**) e deixa **desmarcado** "Allow write access".
+4. Com a chave funcionando, apague o secret `HEALPHHUB_TOKEN` e revogue o token em *github.com/settings/tokens*. Se os dois secrets existirem, a esteira usa a chave.
 
 ### 3. Cadastrar no repositório da automação
 No repositório da automação, vá em *Settings → Secrets and variables → Actions*:
@@ -52,10 +51,12 @@ No repositório da automação, vá em *Settings → Secrets and variables → A
 |---|---|---|
 | Variable | `HEALPHHUB_REPO` | `dono/nome` do repositório do HealphHub (ex.: `fulano/healphhub`) |
 | Variable | `HEALPHHUB_REF` | *(opcional)* branch do HealphHub a testar (padrão: `main`) |
-| Secret | `HEALPHHUB_DEPLOY_KEY` | a parte privada da chave de implantação do passo 2 (jeito recomendado) |
-| Secret | `HEALPHHUB_TOKEN` | ou o token do passo 2 (alternativa) |
+| Secret | `HEALPHHUB_TOKEN` | o token do passo 2 (em uso hoje) |
+| Secret | `HEALPHHUB_DEPLOY_KEY` | *(opcional)* a parte privada da chave de implantação; tem prioridade sobre o token |
 
 A esteira não precisa da sua senha nem do seu e-mail: ela cria uma conta própria a cada execução.
+
+> **Limites de requisição:** o `main` do HealphHub tem os limites fixos (300 e 10 a cada 15 min), e a regressão passa disso. O passo *Liberar os limites de requisição (só na esteira)* faz esses limites lerem o `.env` apenas na cópia temporária; nada é enviado ao repositório do HealphHub.
 
 ### 4. Bloquear merge com teste falhando (opcional)
 Em *Settings → Branches → Add branch ruleset* (ou *Branch protection rule*) para a `main`, marque **Require status checks to pass** e escolha o check **e2e**. A partir daí, um PR com teste falhando não pode ser mesclado.
