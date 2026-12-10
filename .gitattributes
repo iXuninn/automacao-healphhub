@@ -1,0 +1,10 @@
+# Texto com fim de linha LF no repositório; arquivos de teste binários sem conversão
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.mp4 binary
+*.docx binary
+*.zip binary

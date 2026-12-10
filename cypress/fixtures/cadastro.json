@@ -1,0 +1,13 @@
+{
+  "conta": {
+    "nome": "Usuário Teste Automação",
+    "email": "teste.automacao@exemplo.com",
+    "senha": "Senha@123"
+  },
+  "dadosPessoais": {
+    "telefone": "11987654321",
+    "nascimento": "maior de idade",
+    "cidade": "São Paulo",
+    "cpf": "válido"
+  }
+}

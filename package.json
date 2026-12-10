@@ -1,0 +1,40 @@
+{
+  "name": "automacaohelphub",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "cy:open": "cypress open --e2e",
+    "test": "cypress run --e2e",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test:smoke": "node scripts/executar.js --expose tags=@smoke",
+    "test:regressao": "node scripts/executar.js --expose tags=@regressao",
+    "test:report": "node scripts/executar.js",
+    "test:report:sem-prints": "node scripts/executar.js --expose evidencia=nenhuma",
+    "allure:generate": "allure generate ./allure-results --clean",
+    "allure:open": "allure open ./allure-report",
+    "allure:dashboard": "allure open ./allure-report/dashboard",
+    "historico": "node scripts/servidor-historico.js",
+    "historico:arquivar": "node scripts/arquivar-relatorio.js"
+  },
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^28.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
+    "@eslint/js": "^10.0.1",
+    "allure": "^3.33.0",
+    "allure-cypress": "^3.14.0",
+    "allure-js-commons": "^3.14.0",
+    "cypress": "^16.3.0",
+    "cypress-on-fix": "^1.1.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "eslint-plugin-cypress": "^7.2.0",
+    "globals": "^17.15.0",
+    "otplib": "^13.6.0",
+    "pg": "^8.13.1"
+  },
+  "allowScripts": {
+    "cypress@16.3.0": true,
+    "esbuild@0.28.2": true
+  }
+}

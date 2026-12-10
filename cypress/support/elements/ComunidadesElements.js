@@ -1,0 +1,58 @@
+// Comunidades — partials/view-comunidades.html, view-comunidade-pagina.html,
+// modal-create-community.html, modal-community-settings.html e assets/js/communities.js
+export const ComunidadesElements = {
+  // Diretório
+  telaDiretorio: "#view-comunidades",
+  buscaLateral: "#communitiesSidebarSearchInput",
+  aba: (id) => `[data-cy="switch-communities-tab-${id}"]`,
+  conteudoAba: (id) => `#communities-nav-view-${id}`,
+  listaAdministro: "#communitiesManagedList",
+  listaParticipo: "#communitiesJoinedList",
+  linhaLateral: ".community-sidebar-row",
+  gradeDescobrir: "#communitiesDiscoverGrid",
+  cartaoDescobrir: ".community-discover-card",
+  botaoParticiparCartao: '[data-cy="toggle-community-membership-join"]',
+  botaoCriar: '[data-cy="open-create-community-modal"]',
+
+  // Modal de criação
+  modalCriar: "#createCommunityModal",
+  modelos: '[data-cy="apply-create-community-template"]',
+  nomeNova: "#createCommunityNameInput",
+  descricaoNova: "#createCommunityDescriptionInput",
+  segmentoNova: "#createCommunitySegmentInput",
+  botaoConfirmarCriacao: '[data-cy="create-community-submit-button"]',
+
+  // Página da comunidade
+  telaPagina: "#view-comunidade-pagina",
+  nome: "#communityName",
+  segmento: "#communitySegmentLabel",
+  linhaInfo: "#communityMetaLine",
+  descricao: "#communityDescription",
+  botaoSair: '[data-cy="toggle-community-membership-in-page-leave"]',
+  botaoParticipar: '[data-cy="toggle-community-membership-in-page-join"]',
+  botaoCompartilhar: '[data-cy="share-community-page"]',
+  abaPagina: (id) => `[data-cy="switch-community-page-tab-${id}"]`,
+  conteudoAbaPagina: (id) => `#community-view-${id}`,
+  caixaPublicar: "#communityComposerBox",
+  campoPublicar: "#communityPostTextarea",
+  botaoPublicar: '[data-cy="publish-community-post"]',
+  feed: "#communityFeedPostsList",
+  publicacao: (id) => `#communityFeedPostsList article[data-post-id="${id}"]`,
+  botaoAprovar: '[data-cy="handle-approve-post"]',
+  grelhaFotos: "#communityPhotosGrid",
+  campoArquivo: "#communityFileInput",
+  listaArquivos: "#communityFilesList",
+  botaoRemoverArquivo: '[data-cy="handle-delete-community-file"]',
+  cartaoConfiguracoes: '[data-cy="community-settings-card"]',
+
+  // Modal de configurações
+  modalConfiguracoes: "#communitySettingsModal",
+  nomeConfiguracoes: "#communitySettingsNameInput",
+  chaveAprovacao: "#communitySettingsApprovalToggle",
+  listaAdmins: "#communitySettingsAdminsList",
+  buscaAdmin: "#communitySettingsAdminAddInput",
+  resultadosAdmin: "#communitySettingsAdminAddResults",
+  botaoRemoverAdmin: '[data-cy="handle-remove-community-admin"]',
+  botaoExcluir: '[data-cy="community-settings-delete-button"]',
+  botaoSalvarConfiguracoes: '[data-cy="community-settings-save-button"]',
+};

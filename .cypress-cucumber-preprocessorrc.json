@@ -1,0 +1,7 @@
+{
+  "stepDefinitions": [
+    "cypress/support/step_definitions/**/*.{js,ts}",
+    "cypress/support/hooks/**/*.{js,ts}"
+  ],
+  "filterSpecs": true
+}

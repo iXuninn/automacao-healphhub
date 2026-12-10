@@ -1,0 +1,40 @@
+# Dependências
+node_modules/
+
+# Allure
+allure-results/
+allure-report/
+allure-history.jsonl
+
+# Cypress
+cypress/videos/
+cypress/screenshots/
+cypress/downloads/
+
+# Variáveis de ambiente
+.env
+.env.*
+cypress.env.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Cobertura / build
+coverage/
+.nyc_output/
+dist/
+
+# Cucumber
+cucumber-report*
+reports/
+
+# Histórico de relatórios (prints e vídeos ocupam espaço)
+historico/

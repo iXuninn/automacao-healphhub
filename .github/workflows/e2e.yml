@@ -1,0 +1,193 @@
+name: Testes E2E
+
+# Esteira dos testes E2E (Cypress + Cucumber) do HealphHub. Cada execução:
+#   1. sobe um Postgres vazio e o HealphHub (código do repositório do HealphHub, que cria as tabelas
+#      sozinho ao iniciar);
+#   2. cria uma conta de teste nova (e-mail e senha sorteados, só existem nesta execução);
+#   3. roda o lint e a suíte (regressão em push/PR; completa todo dia e sob demanda);
+#   4. publica o relatório Allure, os vídeos e os prints como artefatos, e um resumo na página da execução.
+# Tudo é descartado no fim: nenhum dado real é usado ou alterado. Ver docs/ci-cd.md.
+#
+# Configuração no GitHub (Settings → Secrets and variables → Actions):
+#   - variável HEALPHHUB_REPO: dono/nome do repositório do HealphHub (ex.: fulano/healphhub)
+#   - variável HEALPHHUB_REF (opcional): branch do HealphHub a testar (padrão: main)
+#   - secret HEALPHHUB_TOKEN: token só de leitura do repositório do HealphHub (se ele for privado)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 9 * * *" # 06:00 em Brasília: suíte completa
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: "Qual suíte rodar"
+        type: choice
+        options: [regressao, completa]
+        default: completa
+      healphhub_ref:
+        description: "Branch do HealphHub (vazio = HEALPHHUB_REF ou main)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      # Completa no agendamento e quando pedida à mão; regressão em push e PR
+      SUITE: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.suite == 'completa')) && 'completa' || 'regressao' }}
+      BASE_URL: http://localhost:4000
+      HEALPHHUB_BACKEND_ENV: ${{ github.workspace }}/healphhub-new-main/backend/.env
+      TZ: America/Sao_Paulo
+      LANG: pt_BR.UTF-8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: healphhub
+          POSTGRES_PASSWORD: healphhub
+          POSTGRES_DB: healphhub
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U healphhub"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    steps:
+      - name: Conferir a configuração
+        env:
+          HEALPHHUB_REPO: ${{ vars.HEALPHHUB_REPO }}
+        run: |
+          if [ -z "$HEALPHHUB_REPO" ]; then
+            echo "::error::Defina a variável HEALPHHUB_REPO (dono/nome do repositório do HealphHub). Ver docs/ci-cd.md."
+            exit 1
+          fi
+          echo "Suíte: $SUITE"
+
+      # O projeto da automação procura o HealphHub na pasta irmã healphhub-new-main (igual ao computador local)
+      - name: Baixar a automação
+        uses: actions/checkout@v4
+        with:
+          path: automacaohelphub-main
+
+      - name: Baixar o HealphHub
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.HEALPHHUB_REPO }}
+          ref: ${{ inputs.healphhub_ref || vars.HEALPHHUB_REF || 'main' }}
+          token: ${{ secrets.HEALPHHUB_TOKEN || github.token }}
+          path: healphhub-new-main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            automacaohelphub-main/package-lock.json
+            healphhub-new-main/backend/package-lock.json
+
+      - name: Cache do Cypress
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('automacaohelphub-main/package-lock.json') }}
+
+      - name: Instalar dependências do HealphHub
+        working-directory: healphhub-new-main/backend
+        run: npm ci
+
+      - name: Instalar dependências da automação
+        working-directory: automacaohelphub-main
+        run: npm ci
+
+      - name: Lint da automação
+        working-directory: automacaohelphub-main
+        run: npm run lint
+
+      # Chaves sorteadas a cada execução (o banco é descartável). Sem e-mail, pagamento, S3 nem
+      # CAPTCHA: igual ao ambiente local onde os testes foram feitos.
+      - name: Configurar o HealphHub
+        working-directory: healphhub-new-main/backend
+        run: |
+          JWT_SECRET=$(openssl rand -hex 32)
+          CPF_ENCRYPTION_KEY=$(openssl rand -hex 32)
+          echo "::add-mask::$JWT_SECRET"
+          echo "::add-mask::$CPF_ENCRYPTION_KEY"
+          cat > .env <<EOF
+          JWT_SECRET=$JWT_SECRET
+          CPF_ENCRYPTION_KEY=$CPF_ENCRYPTION_KEY
+          DATABASE_URL=postgres://healphhub:healphhub@localhost:5432/healphhub
+          PORT=4000
+          NODE_ENV=development
+          FRONTEND_URL=$BASE_URL
+          API_RATE_LIMIT_MAX=20000
+          AUTH_RATE_LIMIT_MAX=300
+          EOF
+
+      - name: Subir o HealphHub
+        working-directory: healphhub-new-main/backend
+        run: |
+          nohup node server.js > "$RUNNER_TEMP/servidor.log" 2>&1 &
+          for tentativa in $(seq 1 90); do
+            if curl -sf "$BASE_URL/" > /dev/null; then echo "HealphHub no ar."; exit 0; fi
+            sleep 2
+          done
+          echo "::error::O HealphHub não subiu em 3 minutos."
+          cat "$RUNNER_TEMP/servidor.log"
+          exit 1
+
+      - name: Criar a conta de teste
+        working-directory: automacaohelphub-main
+        run: node scripts/ci/criar-conta-de-teste.js
+
+      - name: Rodar os testes
+        working-directory: automacaohelphub-main
+        run: |
+          # Um --expose só, com as variáveis separadas por vírgula: um segundo --expose apaga o primeiro
+          EXPOSE="evidencia=cenario"
+          if [ "$SUITE" = "regressao" ]; then EXPOSE="$EXPOSE,tags=@regressao"; fi
+          node scripts/executar.js --expose "$EXPOSE"
+
+      - name: Resumo da execução
+        if: always()
+        working-directory: automacaohelphub-main
+        run: node scripts/ci/resumo.js
+
+      - name: Relatório Allure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-allure-${{ env.SUITE }}
+          path: automacaohelphub-main/allure-report
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Vídeos e prints
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-${{ env.SUITE }}
+          path: |
+            automacaohelphub-main/cypress/videos
+            automacaohelphub-main/cypress/screenshots
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Log do servidor
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: log-do-servidor
+          path: ${{ runner.temp }}/servidor.log
+          if-no-files-found: ignore
+          retention-days: 14
