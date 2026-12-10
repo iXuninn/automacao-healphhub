@@ -138,6 +138,36 @@ jobs:
           AUTH_RATE_LIMIT_MAX=300
           EOF
 
+      # O main do HealphHub tem os limites de requisição fixos (300 e 10 a cada 15 min), e a
+      # regressão faz bem mais que isso. Só nesta cópia temporária da esteira, os limites passam
+      # a ler o .env acima. Nada é enviado ao repositório do HealphHub. Se um dia o server.js já
+      # ler os limites do .env (limitFromEnv), o passo não muda nada.
+      - name: Liberar os limites de requisição (só na esteira)
+        working-directory: healphhub-new-main/backend
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          let codigo = fs.readFileSync("server.js", "utf8");
+          if (codigo.includes("limitFromEnv")) {
+            console.log("O server.js já lê os limites do .env.");
+            process.exit(0);
+          }
+          const trocas = [
+            ["max: 300,", "max: Number(process.env.API_RATE_LIMIT_MAX) || 300,"],
+            ["max: 10,", "max: Number(process.env.AUTH_RATE_LIMIT_MAX) || 10,"],
+          ];
+          for (const [antes, depois] of trocas) {
+            const vezes = codigo.split(antes).length - 1;
+            if (vezes !== 1) {
+              console.log(`::error::Esperava achar "${antes}" 1 vez no server.js, achei ${vezes}. O HealphHub mudou: revise este passo.`);
+              process.exit(1);
+            }
+            codigo = codigo.replace(antes, depois);
+          }
+          fs.writeFileSync("server.js", codigo);
+          console.log("Limites liberados nesta cópia: API e cadastro/login leem o .env.");
+          EOF
+
       - name: Subir o HealphHub
         working-directory: healphhub-new-main/backend
         run: |
