@@ -31,7 +31,15 @@ Como no ambiente local, a esteira não tem e-mail, pagamento, S3 nem CAPTCHA. Os
 3. O `.gitignore` já deixa de fora `cypress.env.json` (sua senha), `node_modules`, vídeos, prints e relatórios. Confira antes do primeiro envio: o `cypress.env.json` **não** pode aparecer na lista de arquivos.
 
 ### 2. Dar acesso ao código do HealphHub
-O repositório do seu amigo é privado, então a esteira precisa de um token só de leitura:
+O repositório do seu amigo (`WillianFalcao/healphhub-new`) é privado, então a esteira precisa de um acesso só de leitura. Há dois jeitos.
+
+**Jeito recomendado: chave de implantação (deploy key).** Ela dá acesso só a esse repositório e só para leitura.
+1. Gere um par de chaves (`ssh-keygen -t ed25519 -N "" -f chave`).
+2. Cadastre o conteúdo de `chave` (a parte **privada**) como secret `HEALPHHUB_DEPLOY_KEY` no repositório da automação.
+3. O dono do HealphHub abre o repositório dele → *Settings → Deploy keys → Add deploy key*, cola o conteúdo de `chave.pub` (a parte **pública**) e deixa **desmarcado** "Allow write access".
+4. Apague o arquivo `chave` do computador.
+
+**Alternativa: token de leitura**, criado pelo dono do repositório:
 1. **Seu amigo**, que é o dono, acessa GitHub → *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*.
 2. Em *Repository access*, ele escolhe **apenas** o repositório do HealphHub.
 3. Em *Permissions → Repository permissions → Contents*, ele marca **Read-only**. Nada além disso.
@@ -44,7 +52,8 @@ No repositório da automação, vá em *Settings → Secrets and variables → A
 |---|---|---|
 | Variable | `HEALPHHUB_REPO` | `dono/nome` do repositório do HealphHub (ex.: `fulano/healphhub`) |
 | Variable | `HEALPHHUB_REF` | *(opcional)* branch do HealphHub a testar (padrão: `main`) |
-| Secret | `HEALPHHUB_TOKEN` | o token do passo 2 |
+| Secret | `HEALPHHUB_DEPLOY_KEY` | a parte privada da chave de implantação do passo 2 (jeito recomendado) |
+| Secret | `HEALPHHUB_TOKEN` | ou o token do passo 2 (alternativa) |
 
 A esteira não precisa da sua senha nem do seu e-mail: ela cria uma conta própria a cada execução.
 

@@ -11,7 +11,9 @@ name: Testes E2E
 # Configuração no GitHub (Settings → Secrets and variables → Actions):
 #   - variável HEALPHHUB_REPO: dono/nome do repositório do HealphHub (ex.: fulano/healphhub)
 #   - variável HEALPHHUB_REF (opcional): branch do HealphHub a testar (padrão: main)
-#   - secret HEALPHHUB_TOKEN: token só de leitura do repositório do HealphHub (se ele for privado)
+#   - secret HEALPHHUB_DEPLOY_KEY: parte privada de uma chave de implantação (deploy key) só de leitura,
+#     cadastrada pelo dono no repositório do HealphHub; ou, no lugar dela,
+#   - secret HEALPHHUB_TOKEN: token só de leitura do repositório do HealphHub
 
 on:
   push:
@@ -85,6 +87,8 @@ jobs:
         with:
           repository: ${{ vars.HEALPHHUB_REPO }}
           ref: ${{ inputs.healphhub_ref || vars.HEALPHHUB_REF || 'main' }}
+          # Acesso só de leitura ao repositório do HealphHub: chave de implantação (preferida) ou token
+          ssh-key: ${{ secrets.HEALPHHUB_DEPLOY_KEY }}
           token: ${{ secrets.HEALPHHUB_TOKEN || github.token }}
           path: healphhub-new-main
 
