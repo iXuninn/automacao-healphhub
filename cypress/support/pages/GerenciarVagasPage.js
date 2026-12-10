@@ -69,10 +69,11 @@ class GerenciarVagasPage {
     return cy.contains(el.cartaoGestao, titulo);
   }
 
+  // Cada conferência busca o cartão de novo: o site redesenha a lista inteira depois de cada
+  // ação, e um .within() preso ao cartão antigo nunca veria o texto novo.
   validarVaga(titulo, textos) {
-    this.cartao(titulo).should("be.visible").within(() => {
-      textos.forEach((texto) => cy.contains(texto).should("be.visible"));
-    });
+    this.cartao(titulo).should("be.visible");
+    textos.forEach((texto) => this.cartao(titulo).should("contain.text", texto));
   }
 
   validarForaDaLista(titulo) {
@@ -90,8 +91,11 @@ class GerenciarVagasPage {
 
   alternarStatus(titulo) {
     cy.intercept("PUT", "**/api/web/institutions/*/jobs/*").as("statusDaVaga");
+    cy.intercept("GET", "**/api/web/jobs/managed").as("listaRecarregada");
     this.cartao(titulo).find(el.botaoFecharReabrir).click();
     cy.wait("@statusDaVaga").its("response.statusCode").should("eq", 200);
+    // Depois de salvar, o site busca a lista de novo e a redesenha
+    cy.wait("@listaRecarregada");
   }
 
   editar(titulo) {
