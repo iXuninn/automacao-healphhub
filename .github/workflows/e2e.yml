@@ -57,7 +57,9 @@ jobs:
       LANG: pt_BR.UTF-8
     services:
       postgres:
-        image: postgres:17
+        # Imagem oficial do Postgres pelo espelho da AWS: o Docker Hub às vezes bloqueia as máquinas
+        # do GitHub ("toomanyrequests") e a esteira parava antes do primeiro teste.
+        image: public.ecr.aws/docker/library/postgres:17
         env:
           POSTGRES_USER: healphhub
           POSTGRES_PASSWORD: healphhub
