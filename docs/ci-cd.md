@@ -42,7 +42,7 @@ Mudanças só em documentação (`docs/` e arquivos `.md`) não disparam a regre
 2. O `.gitignore` deixa de fora `cypress.env.json` (credenciais locais), `node_modules`, vídeos, prints e relatórios. O `cypress.env.json` **nunca** deve ser versionado.
 
 ### 2. Dar acesso ao código do HealphHub
-O repositório `WillianFalcao/healphhub-new` é privado, então a esteira precisa de um acesso de leitura.
+O repositório da aplicação é privado, então a esteira precisa de um acesso de leitura.
 
 **Em uso desde 10/12/2026: token clássico.** Criado em *github.com/settings/tokens/new*, com o escopo `repo` e validade de 90 dias, e cadastrado como secret `HEALPHHUB_TOKEN`.
 - Ele dá acesso a todos os repositórios privados da conta, por isso fica só no secret e nunca em arquivo.

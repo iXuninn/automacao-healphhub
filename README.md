@@ -2,7 +2,7 @@
 
 [![Testes E2E](https://github.com/iXuninn/automacao-healphhub/actions/workflows/e2e.yml/badge.svg)](https://github.com/iXuninn/automacao-healphhub/actions/workflows/e2e.yml)
 
-Testes de ponta a ponta do [HealphHub](https://github.com/WillianFalcao/healphhub-new), escritos como cenários em português (Gherkin). Eles navegam pelo site como uma pessoa faria: clicam, preenchem formulários e conferem o que aparece na tela e o que foi gravado no servidor.
+Testes de ponta a ponta do HealphHub, uma rede social e plataforma de gestão para profissionais e instituições de saúde, escritos como cenários em português (Gherkin). Eles navegam pelo site como uma pessoa faria: clicam, preenchem formulários e conferem o que aparece na tela e o que foi gravado no servidor.
 
 - **Ferramentas:** [Cypress](https://www.cypress.io/) 16, [Cucumber](https://github.com/badeball/cypress-cucumber-preprocessor) e relatório [Allure](https://allurereport.org/).
 - **Cobertura:** 36 funcionalidades e 458 cenários, sendo 104 de regressão (`@regressao`). Hoje 451 rodam e 7 ficam pulados por bugs conhecidos. Os cenários são de cadastro e login, feed, perfil, configurações, comunidades, chat, eventos, vagas, biblioteca, instituições, carteira, ajuda e mais.
