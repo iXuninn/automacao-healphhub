@@ -5,7 +5,7 @@ O arquivo dela é [`.github/workflows/e2e.yml`](../.github/workflows/e2e.yml).
 
 ## O que acontece em cada execução
 
-1. O GitHub liga uma máquina Linux temporária com um **Postgres vazio**.
+1. O GitHub liga uma máquina Linux temporária com um **Postgres vazio** (imagem oficial, baixada do espelho da AWS: o Docker Hub às vezes bloqueia as máquinas do GitHub).
 2. Baixa este projeto e o código do HealphHub (do repositório do seu amigo).
 3. Sobe o HealphHub. Ele cria todas as tabelas sozinho ao iniciar.
 4. Cria uma **conta de teste nova** ([`scripts/ci/criar-conta-de-teste.js`](../scripts/ci/criar-conta-de-teste.js)). O e-mail e a senha são sorteados e só existem nessa execução.
@@ -19,9 +19,21 @@ Como no ambiente local, a esteira não tem e-mail, pagamento, S3 nem CAPTCHA. Os
 
 | Quando | Suíte | Tempo aproximado |
 |---|---|---|
-| Push na `main` e Pull Request para a `main` | Regressão (`@regressao`) | rápida |
-| Todo dia às 06:00 (horário de Brasília) | Completa | mais longa |
+| Push na `main` e Pull Request para a `main` | Regressão (`@regressao`, 104 cenários) | cerca de 12 min |
+| Todo dia às 06:00 (horário de Brasília) | Completa (458 cenários) | cerca de 33 min |
 | Sob demanda (aba **Actions** → **Testes E2E** → **Run workflow**) | Você escolhe: regressão ou completa; pode escolher a branch do HealphHub | — |
+
+Mudanças só em documentação (`docs/` e arquivos `.md`) não disparam a regressão.
+
+## Se a esteira falhar
+
+| Passo que falhou | Causa mais provável | O que fazer |
+|---|---|---|
+| Initialize containers | O registro de imagens recusou o download do Postgres | Rodar de novo (*Re-run jobs*) |
+| Baixar o HealphHub | O token `HEALPHHUB_TOKEN` venceu (validade de 90 dias, a partir de 10/12/2026) | Criar outro token e substituir o secret (passo 2 abaixo) |
+| Liberar os limites de requisição | O `server.js` do HealphHub mudou | Revisar esse passo no workflow |
+| Subir o HealphHub | Erro do próprio HealphHub ao iniciar | Baixar o artefato `log-do-servidor` |
+| Rodar os testes | Um ou mais cenários falharam | Ver a lista no resumo da execução e o vídeo e os prints nos artefatos |
 
 ## Configuração (uma vez só)
 

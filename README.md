@@ -1,11 +1,20 @@
 # Automação de testes E2E do HealphHub
 
+[![Testes E2E](https://github.com/iXuninn/automacao-healphhub/actions/workflows/e2e.yml/badge.svg)](https://github.com/iXuninn/automacao-healphhub/actions/workflows/e2e.yml)
+
 Testes de ponta a ponta do [HealphHub](https://github.com/WillianFalcao/healphhub-new), escritos como cenários em português (Gherkin). Eles navegam pelo site como uma pessoa faria: clicam, preenchem formulários e conferem o que aparece na tela e o que foi gravado no servidor.
 
 - **Ferramentas:** [Cypress](https://www.cypress.io/) 16, [Cucumber](https://github.com/badeball/cypress-cucumber-preprocessor) e relatório [Allure](https://allurereport.org/).
-- **Cobertura:** 36 funcionalidades e mais de 450 cenários, sendo 99 de regressão (`@regressao`). Os cenários são de cadastro e login, feed, perfil, configurações, comunidades, chat, eventos, vagas, biblioteca, instituições, carteira, ajuda e mais.
+- **Cobertura:** 36 funcionalidades e 458 cenários, sendo 104 de regressão (`@regressao`). Hoje 451 rodam e 7 ficam pulados por bugs conhecidos. Os cenários são de cadastro e login, feed, perfil, configurações, comunidades, chat, eventos, vagas, biblioteca, instituições, carteira, ajuda e mais.
 - **Evidências:** vídeo de cada funcionalidade e prints dos passos, anexados ao relatório.
-- **Mapa:** o que já está coberto, o que falta e os bugs encontrados ficam em [docs/mapa-de-cenarios.md](docs/mapa-de-cenarios.md).
+- **Mapa:** o que já está coberto, o que falta e os 16 bugs encontrados ficam em [docs/mapa-de-cenarios.md](docs/mapa-de-cenarios.md).
+
+## Destaques técnicos
+- **Vários usuários no mesmo cenário:** outras pessoas (recrutador, colega, membro) são criadas e agem pela API, para testar convites, candidaturas, mensagens e permissões entre contas.
+- **Sessão reaproveitada:** o login pela tela acontece uma vez por execução; cada cenário renova o acesso no começo, então nenhum cenário começa com o acesso perto de vencer.
+- **Esperas por eventos reais:** os testes esperam a requisição certa, o redesenho da lista ou o fim da animação, nunca um tempo fixo.
+- **Sem resíduo:** tudo o que os testes criam é apagado no fim de cada cenário, inclusive no banco local.
+- **Lint com regras próprias** para barrar padrões que deixam teste instável.
 
 ## Como rodar no seu computador
 
@@ -85,7 +94,7 @@ docs/                    mapa de cenários e guia da esteira CI/CD
 
 ## Esteira CI/CD
 A esteira do GitHub Actions ([.github/workflows/e2e.yml](.github/workflows/e2e.yml)) sobe um Postgres vazio e o HealphHub, cria uma conta de teste nova e roda:
-- **a regressão**, a cada push e Pull Request;
-- **a suíte completa**, todo dia às 06:00 (horário de Brasília) e sob demanda.
+- **a regressão** (104 cenários, cerca de 12 min), a cada push e Pull Request;
+- **a suíte completa** (458 cenários, cerca de 33 min), todo dia às 06:00 (horário de Brasília) e sob demanda.
 
 O resumo aparece na página da execução, e o relatório Allure, os vídeos e os prints ficam nos artefatos. Configuração e detalhes em [docs/ci-cd.md](docs/ci-cd.md).
