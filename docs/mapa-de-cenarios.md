@@ -446,7 +446,7 @@ Todo cenário gera evidência no Allure: os passos do Gherkin numerados, um prin
 | ID | Item | Status |
 |---|---|---|
 | CI-01 | Projeto da automação no Git (GitHub) com `.gitignore` (sem `cypress.env.json`, vídeos, prints, relatórios) | ✅ publicado em 10/12/2026 no repositório privado `iXuninn/automacao-healphhub` |
-| CI-02 | Workflow do GitHub Actions: sobe Postgres + backend do HealphHub, instala dependências e roda o Cypress no Chrome (`.github/workflows/e2e.yml`) | ✅ primeira execução no GitHub em 10/12/2026: regressão 104/104 em 12 min |
+| CI-02 | Workflow do GitHub Actions: sobe Postgres + backend do HealphHub, instala dependências e roda o Cypress no Chrome (`.github/workflows/e2e.yml`) | ✅ no GitHub desde 10/12/2026. Em 16/12/2026: 4 falhas intermitentes da suíte completa corrigidas (sessão renovada a cada cenário, perfil e ensalamento esperando o site) e Postgres baixado do espelho da AWS (o Docker Hub bloqueava). Suíte completa 451 + 7 pulados, 33 min |
 | CI-03 | Conta de teste criada pela própria esteira (banco limpo a cada execução) — `scripts/ci/criar-conta-de-teste.js` sorteia e-mail e senha a cada execução, então não há credencial da conta nos *Secrets* (só o token de leitura do HealphHub) | ✅ |
 | CI-04 | Gatilhos: suíte `@regressao` a cada push/PR; suíte completa todo dia às 06:00 (agendada) e sob demanda | ✅ |
 | CI-05 | Evidências: relatório Allure, vídeos e prints publicados como artefatos da execução (e Allure no GitHub Pages) | 🔄 artefatos + resumo na página da execução prontos; GitHub Pages fica para depois |
