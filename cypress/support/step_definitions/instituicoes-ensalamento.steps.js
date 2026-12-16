@@ -259,11 +259,11 @@ Then("devo ver o mês seguinte", () => {
 });
 
 When("vou para o mês seguinte", () => {
-  EnsalamentoPage.mudarMes("seguinte").its("request.url").should("contain", `month=${mes(1).valor}`);
+  EnsalamentoPage.mudarMes("seguinte", mes(1).valor).its("response.statusCode").should("eq", 200);
 });
 
 When("volto para o mês anterior", () => {
-  EnsalamentoPage.mudarMes("anterior").its("request.url").should("contain", `month=${mes().valor}`);
+  EnsalamentoPage.mudarMes("anterior", mes().valor).its("response.statusCode").should("eq", 200);
 });
 
 Then("a lista de agendamentos deve estar vazia", () => {

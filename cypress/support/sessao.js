@@ -56,20 +56,34 @@ function fazerLogin(email, senha) {
   return guardarSessaoAtual(email);
 }
 
-// Devolve os cookies ao navegador e confere no servidor se a sessão ainda vale
+// Devolve os cookies ao navegador e renova o acesso no servidor. O acesso vale só 15 min: só
+// conferir se ele ainda vale deixava passar um acesso a segundos de vencer, que vencia no meio do
+// cenário (401). Renovando, todo cenário começa com 15 min inteiros. A renovação troca os cookies,
+// então os novos são guardados para os próximos cenários.
 function restaurarSessao(sessao) {
   sessao.cookies.forEach(({ name, value, path, domain, httpOnly, secure, expiry, sameSite }) => {
     cy.setCookie(name, value, { path, domain, httpOnly, secure, expiry, sameSite, log: false });
   });
   return cy
-    .request({ url: "/api/web/users/me", failOnStatusCode: false, log: false })
+    .request({
+      method: "POST",
+      url: "/api/web/auth/refresh",
+      // O servidor só aceita POST com sessão vindo da própria origem do site
+      headers: { Origin: new URL(Cypress.config("baseUrl")).origin },
+      failOnStatusCode: false,
+      log: false,
+    })
     .then(({ status }) => {
       if (status === 429) {
         throw new Error(
           "Backend respondeu 429 (limite de requisições). Suba o servidor local com API_RATE_LIMIT_MAX=5000 e AUTH_RATE_LIMIT_MAX=100 (ver backend/.env.example)."
         );
       }
-      return status === 200;
+      if (status !== 200) return false;
+      return cy
+        .getCookies(SEM_LOG)
+        .then((cookies) => cy.task("salvarSessao", { ...sessao, cookies }, SEM_LOG))
+        .then(() => true);
     });
 }
 

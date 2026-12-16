@@ -48,8 +48,12 @@ When("informo a data de nascimento {string} no perfil", (descricao) => {
 });
 
 When("abro meu perfil", () => {
+  // O site só seleciona a aba "Sobre" depois de carregar os ingressos, e logo em seguida busca
+  // os amigos. Esperar essa busca evita clicar numa aba que o site vai trocar de volta.
+  cy.intercept("GET", "**/api/web/friends").as("amigosDoPerfil");
   AppPage.abrirMenuUsuario();
   AppPage.clicarNoMenuUsuario("Perfil");
+  cy.wait("@amigosDoPerfil");
 });
 
 Then("devo ver a página do meu perfil", () => {

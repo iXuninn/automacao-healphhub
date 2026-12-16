@@ -158,8 +158,14 @@ class EnsalamentoPage {
     cy.get(a.mes).should("have.text", texto);
   }
 
-  mudarMes(direcao) {
-    cy.intercept("GET", "**/api/web/institutions/*/schedule/bookings*").as("agendamentosDoMes");
+  // Espera a busca do mês exato (ex.: "2027-01"): uma busca atrasada do mês anterior, feita ao
+  // abrir a visão, não pode ser confundida com a do mês novo.
+  mudarMes(direcao, mesEsperado) {
+    cy.intercept({
+      method: "GET",
+      url: "**/api/web/institutions/*/schedule/bookings*",
+      query: { month: mesEsperado },
+    }).as("agendamentosDoMes");
     cy.get(direcao === "seguinte" ? a.mesSeguinte : a.mesAnterior).click();
     return cy.wait("@agendamentosDoMes");
   }
