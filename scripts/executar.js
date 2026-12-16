@@ -44,7 +44,7 @@ const navegador = process.env.NAVEGADOR || "chrome";
 const codigoCypress = executar("cypress", ["run", "--e2e", "--browser", navegador, ...process.argv.slice(2)]);
 
 if (!fs.existsSync(path.join(raiz, "allure-results"))) {
-  console.error("\nNenhum resultado gerado em allure-results — relatório não criado.");
+  console.error("\nNenhum resultado gerado em allure-results: relatório não criado.");
   process.exit(codigoCypress || 1);
 }
 

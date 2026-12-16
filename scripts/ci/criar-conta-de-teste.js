@@ -5,7 +5,7 @@
  * são sorteados aqui e só existem dentro da execução (nada vai para os Secrets nem para o log).
  *
  * Uso: node scripts/ci/criar-conta-de-teste.js
- *   BASE_URL           site testado (padrão http://localhost:4000) — só aceita endereço local
+ *   BASE_URL           site testado (padrão http://localhost:4000); só aceita endereço local
  *   CYPRESS_ENV_ARQUIVO onde gravar (padrão ./cypress.env.json; não sobrescreve um arquivo existente)
  */
 const crypto = require("crypto");

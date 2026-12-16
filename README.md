@@ -16,7 +16,7 @@ Testes de ponta a ponta do [HealphHub](https://github.com/WillianFalcao/healphhu
 - **Sem resíduo:** tudo o que os testes criam é apagado no fim de cada cenário, inclusive no banco local.
 - **Lint com regras próprias** para barrar padrões que deixam teste instável.
 
-## Como rodar no seu computador
+## Como rodar localmente
 
 ### Pré-requisitos
 - [Node.js](https://nodejs.org/) 24 e o Google Chrome.

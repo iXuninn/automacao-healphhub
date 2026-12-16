@@ -1,4 +1,4 @@
-// Eventos — partials/view-eventos.html, modal-create-event.html, modal-event-detail.html,
+// Eventos: partials/view-eventos.html, modal-create-event.html, modal-event-detail.html,
 // view-ingressos.html e assets/js/events.js
 export const EventosElements = {
   // Tela de eventos

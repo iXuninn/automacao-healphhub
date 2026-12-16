@@ -1,4 +1,4 @@
-// Biblioteca — partials/view-biblioteca.html, modal-submit-trabalho.html e assets/js/library.js
+// Biblioteca: partials/view-biblioteca.html, modal-submit-trabalho.html e assets/js/library.js
 export const BibliotecaElements = {
   tela: "#view-biblioteca",
   busca: "#librarySearchInput",

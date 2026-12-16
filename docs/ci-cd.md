@@ -1,12 +1,12 @@
 # Esteira CI/CD dos testes E2E
 
-A esteira roda os testes sozinha no GitHub Actions, sem precisar do seu computador ligado.
+A esteira roda os testes no GitHub Actions, sem depender de nenhuma máquina local.
 O arquivo dela é [`.github/workflows/e2e.yml`](../.github/workflows/e2e.yml).
 
 ## O que acontece em cada execução
 
 1. O GitHub liga uma máquina Linux temporária com um **Postgres vazio** (imagem oficial, baixada do espelho da AWS: o Docker Hub às vezes bloqueia as máquinas do GitHub).
-2. Baixa este projeto e o código do HealphHub (do repositório do seu amigo).
+2. Baixa este projeto e o código do HealphHub (repositório definido em `HEALPHHUB_REPO`).
 3. Sobe o HealphHub. Ele cria todas as tabelas sozinho ao iniciar.
 4. Cria uma **conta de teste nova** ([`scripts/ci/criar-conta-de-teste.js`](../scripts/ci/criar-conta-de-teste.js)). O e-mail e a senha são sorteados e só existem nessa execução.
 5. Roda o lint e os testes no Chrome, em português.
@@ -21,7 +21,7 @@ Como no ambiente local, a esteira não tem e-mail, pagamento, S3 nem CAPTCHA. Os
 |---|---|---|
 | Push na `main` e Pull Request para a `main` | Regressão (`@regressao`, 104 cenários) | cerca de 12 min |
 | Todo dia às 06:00 (horário de Brasília) | Completa (458 cenários) | cerca de 33 min |
-| Sob demanda (aba **Actions** → **Testes E2E** → **Run workflow**) | Você escolhe: regressão ou completa; pode escolher a branch do HealphHub | — |
+| Sob demanda (aba **Actions** → **Testes E2E** → **Run workflow**) | Você escolhe: regressão ou completa; pode escolher a branch do HealphHub | depende da suíte |
 
 Mudanças só em documentação (`docs/` e arquivos `.md`) não disparam a regressão.
 
@@ -38,15 +38,14 @@ Mudanças só em documentação (`docs/` e arquivos `.md`) não disparam a regre
 ## Configuração (uma vez só)
 
 ### 1. Colocar a automação no GitHub
-1. Crie um repositório **privado** no GitHub (ex.: `automacao-healphhub`), sem README.
-2. Envie a pasta `automacaohelphub-main` para ele. O jeito mais fácil é o **GitHub Desktop**: *File → Add local repository*, depois *Publish repository*.
-3. O `.gitignore` já deixa de fora `cypress.env.json` (sua senha), `node_modules`, vídeos, prints e relatórios. Confira antes do primeiro envio: o `cypress.env.json` **não** pode aparecer na lista de arquivos.
+1. Repositório **privado** no GitHub (ex.: `automacao-healphhub`).
+2. O `.gitignore` deixa de fora `cypress.env.json` (credenciais locais), `node_modules`, vídeos, prints e relatórios. O `cypress.env.json` **nunca** deve ser versionado.
 
 ### 2. Dar acesso ao código do HealphHub
 O repositório `WillianFalcao/healphhub-new` é privado, então a esteira precisa de um acesso de leitura.
 
-**Hoje (desde 10/12/2026): token clássico do iXuninn.** Criado em *github.com/settings/tokens/new*, com o escopo `repo` e validade de 90 dias, e cadastrado como secret `HEALPHHUB_TOKEN`.
-- Ele dá acesso a todos os repositórios privados da conta, por isso fica só no secret e nunca em arquivo ou conversa.
+**Em uso desde 10/12/2026: token clássico.** Criado em *github.com/settings/tokens/new*, com o escopo `repo` e validade de 90 dias, e cadastrado como secret `HEALPHHUB_TOKEN`.
+- Ele dá acesso a todos os repositórios privados da conta, por isso fica só no secret e nunca em arquivo.
 - **Quando vencer**, a esteira para no passo "Baixar o HealphHub" com *could not read* ou *Bad credentials*. Crie outro igual e substitua o secret.
 - O token "fine-grained" não serve: ele só alcança repositórios da própria conta ou de organizações, não os de outra pessoa.
 
@@ -66,7 +65,7 @@ No repositório da automação, vá em *Settings → Secrets and variables → A
 | Secret | `HEALPHHUB_TOKEN` | o token do passo 2 (em uso hoje) |
 | Secret | `HEALPHHUB_DEPLOY_KEY` | *(opcional)* a parte privada da chave de implantação; tem prioridade sobre o token |
 
-A esteira não precisa da sua senha nem do seu e-mail: ela cria uma conta própria a cada execução.
+A esteira não usa credenciais pessoais: ela cria uma conta própria a cada execução.
 
 > **Limites de requisição:** o `main` do HealphHub tem os limites fixos (300 e 10 a cada 15 min), e a regressão passa disso. O passo *Liberar os limites de requisição (só na esteira)* faz esses limites lerem o `.env` apenas na cópia temporária; nada é enviado ao repositório do HealphHub.
 
@@ -86,4 +85,4 @@ Os artefatos ficam guardados por 14 dias.
 ## Próximos passos (no mapa: CI-05 e CI-07)
 - Publicar o relatório Allure no GitHub Pages, para abrir direto no navegador.
 - Dividir a suíte completa em várias máquinas em paralelo, para encurtar o tempo.
-- Disparar a esteira também quando seu amigo fizer push no HealphHub. Isso exige um pequeno workflow no repositório dele.
+- Disparar a esteira também a cada push no repositório do HealphHub (exige um workflow no repositório da aplicação).

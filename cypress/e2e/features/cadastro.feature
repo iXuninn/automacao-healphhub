@@ -7,7 +7,7 @@ Funcionalidade: Cadastro de usuário
   Para participar da comunidade
 
   # Os testes validam o assistente de cadastro até a última etapa,
-  # sem enviar o formulário — nenhuma conta é criada em produção.
+  # sem enviar o formulário: nenhuma conta é criada em produção.
 
   Contexto:
     Dado que acesso o HealphHub

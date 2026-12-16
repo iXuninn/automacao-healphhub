@@ -33,7 +33,7 @@ linhas.push(`| **Total** | **${resultados.length}** |`);
 const falhas = resultados.filter(({ status }) => status === "failed" || status === "broken");
 if (falhas.length) {
   linhas.push("", "**Cenários com falha:**", "");
-  for (const { name, fullName } of falhas) linhas.push(`- ${name}${fullName ? ` — \`${fullName.split("#")[0]}\`` : ""}`);
+  for (const { name, fullName } of falhas) linhas.push(`- ${name}${fullName ? ` · \`${fullName.split("#")[0]}\`` : ""}`);
 }
 if (!resultados.length) linhas.push("", "Nenhum resultado em allure-results: o Cypress não chegou a rodar.");
 linhas.push("", "O relatório Allure, os vídeos e os prints estão nos artefatos desta execução.");

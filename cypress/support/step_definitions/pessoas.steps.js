@@ -12,7 +12,7 @@ import {
 
 // Outras pessoas dos cenários de relacionamento, chat e comunidades: contas descartáveis criadas
 // pela API (agem pelo Node, ver cypress/plugins/pessoas.js). No fim do cenário, desfaço amizade/
-// bloqueio com elas e cada uma apaga a própria conta — some junto o que ela criou (publicações,
+// bloqueio com elas e cada uma apaga a própria conta, e some junto o que ela criou (publicações,
 // conversas 1:1, pedidos de amizade). Nunca atinge contas reais.
 const TAGS = "@relacionamentos or @chat or @comunidades or @eventos";
 let pessoasDoCenario = [];

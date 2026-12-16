@@ -136,7 +136,7 @@ When("essa pessoa me responde {string}", (texto) => {
   conversaDaPessoaComigo().then((idConversa) => pessoaEnviaMensagem(PESSOA, idConversa, texto));
 });
 
-// Confere pelo lado da outra pessoa (API) que a mensagem chegou — na conversa 1:1 ou no grupo aberto
+// Confere pelo lado da outra pessoa (API) que a mensagem chegou, na conversa 1:1 ou no grupo aberto
 Then("essa pessoa deve receber a mensagem {string}", (texto) => {
   conversaDoCenario()
     .then((idConversa) => pessoaLeMensagens(PESSOA, idConversa))

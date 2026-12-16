@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Servidor local para navegar pelo histórico de relatórios (historico/).
- * Os relatórios do Allure precisam de HTTP — abrir o index.html direto no navegador não funciona.
+ * Os relatórios do Allure precisam de HTTP: abrir o index.html direto no navegador não funciona.
  * Uso: npm run historico   (porta padrão 5252, altere com PORTA=xxxx)
  */
 const http = require("http");

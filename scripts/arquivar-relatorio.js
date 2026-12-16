@@ -36,7 +36,7 @@ function tamanhoPasta(pasta) {
 function arquivar({ inicio = new Date(), argumentos = [] } = {}) {
   const origem = path.join(raiz, "allure-report");
   if (!fs.existsSync(origem)) {
-    console.error("allure-report/ não encontrado — nada para arquivar.");
+    console.error("allure-report/ não encontrado: nada para arquivar.");
     return;
   }
 
@@ -140,7 +140,7 @@ function gerarIndice(execucoes) {
 </head>
 <body>
 <main>
-  <h1>Histórico de execuções — Automação HealphHub</h1>
+  <h1>Histórico de execuções · Automação HealphHub</h1>
   <p>${execucoes.length} execução(ões) arquivada(s). Cada relatório contém os prints de cada step e o vídeo das features.</p>
   <div class="tabela">
     <table>

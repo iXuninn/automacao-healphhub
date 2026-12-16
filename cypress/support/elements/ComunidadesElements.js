@@ -1,4 +1,4 @@
-// Comunidades — partials/view-comunidades.html, view-comunidade-pagina.html,
+// Comunidades: partials/view-comunidades.html, view-comunidade-pagina.html,
 // modal-create-community.html, modal-community-settings.html e assets/js/communities.js
 export const ComunidadesElements = {
   // Diretório

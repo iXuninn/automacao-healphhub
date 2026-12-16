@@ -1,4 +1,4 @@
-// Gaveta de mensagens (chat) — allpages.html + assets/js/chat.js
+// Gaveta de mensagens (chat): allpages.html + assets/js/chat.js
 export const ChatElements = {
   botaoAbrir: '[data-cy="chat-toggle-btn"]',
   contadorNaoLidas: "#chatUnreadBadge",
